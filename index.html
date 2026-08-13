@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dina's Birthdayy ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Pustaka Canvas Confetti untuk Efek Kembang Api -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      font-family: 'Poppins', sans-serif;
+      padding: 20px 15px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-y: auto;
+    }
+
+    /* Floating Items Container */
+    .bg-floating {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .floating-photo {
+      position: absolute;
+      bottom: -80px;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      animation: floatUp 7s infinite linear;
+    }
+
+    .floating-star {
+      position: absolute;
+      bottom: -50px;
+      color: #e0e0e0;
+      font-size: 24px;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 3px #c0c0c0;
+      animation: floatUp 6s infinite linear;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -50px;
+      color: #ffffff;
+      font-size: 26px;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 3px #e0e0e0;
+      animation: floatUp 7s infinite linear;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* POP-UP GIFT ANGKA 20 & GEMBOK TERBUKA */
+    .pop-gift-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .pop-gift-container.active {
+      animation: popFloatFade 2.8s forwards ease-out;
+    }
+
+    .pop-item {
+      font-size: 4rem;
+      font-weight: 900;
+      background: linear-gradient(45deg, #ffffff, #ffd166, #ffccd5, #ff4b5c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0px 8px 16px rgba(0, 0, 0, 0.3));
+    }
+
+    .pop-icon {
+      font-size: 4.5rem;
+      filter: drop-shadow(0px 8px 16px rgba(0, 0, 0, 0.25));
+    }
+
+    @keyframes popFloatFade {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -30%) scale(0.5);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+      }
+      35% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -70%) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -100%) scale(0.8);
+      }
+    }
+
+    /* Birthday Card Container */
+    .card {
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
+      max-width: 480px;
+      width: 100%;
+      padding: 30px 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(255, 105, 135, 0.25);
+      text-align: center;
+      margin: 20px auto;
+    }
+
+    .card h1 {
+      color: #ff4b5c;
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .card p {
+      color: #555;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    /* Photo Main */
+    .photo-frame {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 4px solid #ff758c;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Gallery Section */
+    .gallery-title {
+      color: #ff4b5c;
+      font-size: 1.1rem;
+      margin: 20px 0 15px;
+      border-top: 1px dashed #ffb6c1;
+      padding-top: 18px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .gallery-item {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #ffe6e8;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* --- AUDIO CONTROL BAR (IKON SAJA) --- */
+    .audio-control {
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .music-btn {
+      background: #ff758c;
+      color: white;
+      border: 2px solid #ffffff;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(255, 117, 140, 0.4);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .music-btn:hover {
+      transform: scale(1.08);
+    }
+
+    /* CD Berputar */
+    .spinning {
+      animation: spinCD 3s linear infinite;
+    }
+
+    @keyframes spinCD {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Custom Button Pesan Dari Aku */
+    .btn {
+      display: inline-block;
+      width: auto;
+      padding: 10px 24px;
+      background: linear-gradient(45deg, #ff758c, #ff7eb3);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 117, 140, 0.35);
+      margin: 0 auto;
+    }
+
+    /* Secret Message Box */
+    .secret-msg {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      background: #fff0f3;
+      border-radius: 10px;
+      border: 1px dashed #ff758c;
+      color: #d63384;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    /* Section Reply Form */
+    .reply-section {
+      margin-top: 25px;
+      border-top: 1px dashed #ffb6c1;
+      padding-top: 20px;
+    }
+
+    .reply-section h3 {
+      color: #ff4b5c;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .reply-section p {
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      color: #666;
+    }
+
+    .reply-form textarea {
+      width: 100%;
+      height: 80px;
+      padding: 10px;
+      border: 1px solid #ffccd5;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      resize: none;
+      margin-bottom: 10px;
+      background: #fff0f3;
+    }
+
+    .reply-form textarea:focus {
+      border-color: #ff758c;
+      background: #ffffff;
+    }
+
+    .btn-send {
+      background: #ff4b5c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .btn-send:hover {
+      background: #e03a4b;
+    }
+
+    /* Overlay Pembuka */
+    .start-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(255, 154, 158, 0.98);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .level-badge {
+      font-size: 1.4rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      text-align: center;
+      
+      background-image: linear-gradient(90deg, #ffffff, #ffd166, #ffccd5, #ffffff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      
+      filter: drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.2));
+      animation: pulseGlow 2s infinite alternate, rainbowMove 3s linear infinite;
+    }
+
+    @keyframes rainbowMove {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+
+    /* Bingkai Foto Overlay Pembuka */
+    .overlay-photo-frame {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      margin: 0 auto 15px auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .overlay-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* --- SELENDANG (SASH) HAPPY BIRTHDAY --- */
+    .sash {
+      position: absolute;
+      bottom: 20px;
+      left: -15%;
+      width: 130%;
+      background: #ffffff;
+      color: #ff4b5c;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 0 4px 18px; /* Ditambahkan padding-left 18px agar teks tergeser ke kanan */
+      letter-spacing: 1px;
+      transform: rotate(-12deg);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+      border-top: 1px solid #ffccd5;
+      border-bottom: 1px solid #ffccd5;
+      white-space: nowrap;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .start-overlay h2 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      text-align: center;
+    }
+
+    .start-btn {
+      padding: 12px 30px;
+      background: white;
+      color: #ff4b5c;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Confetti */
+    .confetti-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 14px;
+      opacity: 0.8;
+      border-radius: 2px;
+      animation: fallDown 4s infinite linear;
+    }
+
+    .confetti:nth-child(4n+1) { background-color: #ffffff; }
+    .confetti:nth-child(4n+2) { background-color: #ffccd5; }
+    .confetti:nth-child(4n+3) { background-color: #ffd166; }
+    .confetti:nth-child(4n+0) { background-color: #ff4b5c; }
+
+    @keyframes fallDown {
+      0% {
+        transform: translateY(0) rotate(0deg) translateX(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg) translateX(50px);
+        opacity: 0.2;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pop-Up Gift -->
+  <div class="pop-gift-container" id="pop-gift">
+    <span class="pop-item">20</span>
+    <span class="pop-icon">🔓</span>
+  </div>
+
+  <!-- Overlay Pembuka -->
+  <div class="start-overlay" id="overlay">
+    <div class="confetti-container">
+      <div class="confetti" style="left: 5%; animation-duration: 3.5s; animation-delay: 0s;"></div>
+      <div class="confetti" style="left: 12%; animation-duration: 4.2s; animation-delay: 1.2s;"></div>
+      <div class="confetti" style="left: 20%; animation-duration: 3.8s; animation-delay: 0.5s;"></div>
+      <div class="confetti" style="left: 28%; animation-duration: 4.5s; animation-delay: 2s;"></div>
+      <div class="confetti" style="left: 35%; animation-duration: 3.2s; animation-delay: 0.8s;"></div>
+      <div class="confetti" style="left: 42%; animation-duration: 4.0s; animation-delay: 1.5s;"></div>
+      <div class="confetti" style="left: 50%; animation-duration: 3.6s; animation-delay: 0.2s;"></div>
+      <div class="confetti" style="left: 58%; animation-duration: 4.8s; animation-delay: 1.8s;"></div>
+      <div class="confetti" style="left: 65%; animation-duration: 3.4s; animation-delay: 0.7s;"></div>
+      <div class="confetti" style="left: 73%; animation-duration: 4.1s; animation-delay: 2.2s;"></div>
+      <div class="confetti" style="left: 82%; animation-duration: 3.7s; animation-delay: 0.3s;"></div>
+      <div class="confetti" style="left: 90%; animation-duration: 4.4s; animation-delay: 1.1s;"></div>
+      <div class="confetti" style="left: 96%; animation-duration: 3.9s; animation-delay: 1.7s;"></div>
+    </div>
+
+    <div class="level-badge">LEVEL 20 UNLOCKED 🔓✨</div>
+
+    <!-- Bingkai Foto dengan Selendang (Sash) -->
+    <div class="overlay-photo-frame">
+      <img src="foto-bingkai.jpeg" alt="Foto Dina">
+      <div class="sash">Happy Birthday</div>
+    </div>
+    
+    <h2>Dina 's Birthdayy 🎉</h2>
+    
+    <button class="start-btn" onclick="startApp()">Buka Kartu ❤️</button>
+  </div>
+
+  <!-- Audio Element -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="penjaga-hati.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Element Melayang -->
+  <div class="bg-floating">
+    <img class="floating-photo" src="foto-gelembung/foto-gelembung1.jpeg" style="left: 5%; animation-duration: 7s; animation-delay: 0s;">
+    <img class="floating-photo" src="foto-gelembung/foto-gelembung2.jpeg" style="left: 28%; animation-duration: 8s; animation-delay: 1.5s;">
+    <img class="floating-photo" src="foto-gelembung/foto-gelembung3.jpeg" style="left: 50%; animation-duration: 6s; animation-delay: 0.5s;">
+    <img class="floating-photo" src="foto-gelembung/foto-gelembung4.jpeg" style="left: 72%; animation-duration: 9s; animation-delay: 2s;">
+    <img class="floating-photo" src="foto-gelembung/foto-gelembung5.jpeg" style="left: 88%; animation-duration: 7.5s; animation-delay: 1s;">
+
+    <div class="floating-star" style="left: 15%; animation-duration: 6s; animation-delay: 1s;">★</div>
+    <div class="floating-star" style="left: 38%; animation-duration: 7.5s; animation-delay: 0s;">✦</div>
+    <div class="floating-star" style="left: 62%; animation-duration: 5.5s; animation-delay: 2s;">★</div>
+    <div class="floating-star" style="left: 80%; animation-duration: 8s; animation-delay: 0.8s;">✦</div>
+    <div class="floating-star" style="left: 95%; animation-duration: 6.5s; animation-delay: 1.8s;">★</div>
+
+    <div class="floating-heart" style="left: 10%; animation-duration: 7s; animation-delay: 0.5s;">🤍</div>
+    <div class="floating-heart" style="left: 33%; animation-duration: 8s; animation-delay: 2s;">🤍</div>
+    <div class="floating-heart" style="left: 55%; animation-duration: 6.5s; animation-delay: 1s;">🤍</div>
+    <div class="floating-heart" style="left: 77%; animation-duration: 9s; animation-delay: 2.5s;">🤍</div>
+    <div class="floating-heart" style="left: 91%; animation-duration: 7.5s; animation-delay: 1.5s;">🤍</div>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card">
+    
+    <!-- Tombol Audio Musik (Ikon CD Berputar) -->
+    <div class="audio-control">
+      <button class="music-btn spinning" id="music-toggle" onclick="toggleMusic()">💿</button>
+    </div>
+
+    <div class="photo-frame">
+      <img src="foto-bingkai.jpeg" alt="Foto Utama">
+    </div>
+    
+    <h1>Happy Birthdayy Sayangggkuuuu🎉❤️</h1>
+    
+    <p>
+      Haii sayanggkuuu, selamatt ulang tahunn yaaa!! selamat sudah memasuki kepala 2 ya sayanggkuu, semoga sayangg sehat, sukses dan bahagiaa selalu yaa,
+      di ulang tahun sayanggg yang sekarang maaf aku belum bisa kasi sayangg banyak hadiah, semoga di ulang tahun sayangg berikutnya
+      aku bisa kasi sayanggg lebih banyak lagi yaa, takk banyak kata" dari akuu, bahagiaa selaluu yaa sayangggkuu. I love you! ✨
+    </p>
+
+    <h2 class="gallery-title">📸 Cintaakuuu ❤️</h2>
+    <div class="gallery-grid">
+      <div class="gallery-item"><img src="foto-gallery/foto-gallery1.jpeg" alt="1"></div>
+      <div class="gallery-item"><img src="foto-gallery/foto-gallery2.jpeg" alt="2"></div>
+      <div class="gallery-item"><img src="foto-gallery/foto-gallery3.jpeg" alt="3"></div>
+      <div class="gallery-item"><img src="foto-gallery/foto-gallery4.jpeg" alt="4"></div>
+      <div class="gallery-item"><img src="foto-gallery/foto-gallery5.jpeg" alt="5"></div>
+      <div class="gallery-item"><img src="foto-gallery/foto-gallery6.jpeg" alt="6"></div>
+    </div>
+
+    <button class="btn" onclick="showMsg()">Darii akuu❤️</button>
+
+    <div class="secret-msg" id="msg">
+      "Janji ya sayanggg, kita selalu bareng-bareng rayain ulang tahun sayanggg di tahun-tahun berikutnya!" 💖
+    </div>
+
+    <!-- FITUR BALAS UCAPAN -->
+    <div class="reply-section">
+      <h3>Kirimkan satu pesan ke aku setelah kamu buka ucapan inii sayangggkuu❤️</h3>
+      <p>Tuliskan disinii yaa sayangggg</p>
+      
+      <form class="reply-form" id="reply-form">
+        <textarea name="pesan_balasan" id="reply-input" placeholder="Tulis balasanmu di sini sayang..." required></textarea>
+        <button type="submit" class="btn-send" id="btn-send">Kirim Pesan ✉️</button>
+      </form>
+
+      <div id="status-msg" style="display: none; margin-top: 10px; color: #d63384; font-weight: bold; font-size: 0.9rem;">
+        Maaciiiii balasan pesannya ya sayang! ❤️✨
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const music = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-toggle');
+
+    function startApp() {
+      document.getElementById('overlay').style.display = 'none';
+
+      music.play().then(() => {
+        musicBtn.textContent = '💿';
+        musicBtn.classList.add('spinning');
+      }).catch(err => console.log("Autoplay dilarang:", err));
+
+      const popGift = document.getElementById('pop-gift');
+      popGift.classList.add('active');
+
+      launchFireworks();
+    }
+
+    function launchFireworks() {
+      const duration = 2.5 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+      function randomInRange(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+
+        const particleCount = 50 * (timeLeft / duration);
+        
+        confetti(Object.assign({}, defaults, { 
+          particleCount, 
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } 
+        }));
+        confetti(Object.assign({}, defaults, { 
+          particleCount, 
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } 
+        }));
+      }, 250);
+    }
+
+    function toggleMusic() {
+      if (music.paused) {
+        music.play();
+        musicBtn.textContent = '💿';
+        musicBtn.classList.add('spinning');
+      } else {
+        music.pause();
+        musicBtn.textContent = '🔇';
+        musicBtn.classList.remove('spinning');
+      }
+    }
+
+    function showMsg() {
+      const msg = document.getElementById('msg');
+      msg.style.display = (msg.style.display === 'block') ? 'none' : 'block';
+    }
+
+    const replyForm = document.getElementById('reply-form');
+    const statusMsg = document.getElementById('status-msg');
+    const btnSend = document.getElementById('btn-send');
+
+    replyForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      btnSend.textContent = 'Mengirim... ⏳';
+      btnSend.disabled = true;
+
+      const formData = new FormData(replyForm);
+
+      try {
+        const response = await fetch('https://formspree.io/f/xoeaweav', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        if (response.ok) {
+          replyForm.reset();
+          replyForm.style.display = 'none';
+          statusMsg.style.display = 'block';
+        } else {
+          alert('Gagal mengirim pesan, coba lagi nanti ya.');
+          btnSend.textContent = 'Kirim Pesan ✉️';
+          btnSend.disabled = false;
+        }
+      } catch (error) {
+        alert('Terjadi kesalahan jaringan.');
+        btnSend.textContent = 'Kirim Pesan ✉️';
+        btnSend.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
